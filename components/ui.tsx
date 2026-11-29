@@ -53,7 +53,9 @@ export function Table({ head, rows, textColumns = [0], rowClass }: {
   textColumns?: number[];
   rowClass?: (index: number) => string;
 }) {
-  if (!rows.length) return <p className="text-sm text-muted">Nothing to show for this view.</p>;
+  if (!rows.length) {
+    return <p className="text-sm text-muted">Nothing to show for this date and these filters.</p>;
+  }
   const align = (i: number) => (textColumns.includes(i) ? "text-left" : "text-right tabular-nums");
   return (
     <div className="overflow-x-auto">
@@ -77,6 +79,10 @@ export function Table({ head, rows, textColumns = [0], rowClass }: {
       </table>
     </div>
   );
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="rounded border border-dashed border-line p-6 text-center text-sm text-muted">{children}</p>;
 }
 
 /** The numbers behind a chart, for anyone who can't or won't hover. */

@@ -5,7 +5,7 @@ import { parseWorkbook } from "../lib/import";
 import { insertAll } from "../lib/store";
 import { createAdminClient } from "../lib/supabase";
 import type { Fixture } from "../lib/types";
-import { enrich } from "./enrich";
+import { enrich } from "../lib/enrich";
 
 const WORKBOOK = new URL("../data/Sponsor_Dataset.xlsx", import.meta.url);
 const FIXTURE = new URL("../data/seed-fixture.json", import.meta.url);
@@ -13,7 +13,11 @@ const FIXTURE = new URL("../data/seed-fixture.json", import.meta.url);
 async function main() {
   const { data, duplicatesRemoved } = parseWorkbook(readFileSync(WORKBOOK));
   const dataset = enrich(data);
-  const fixture: Fixture = { meta: { duplicatesRemoved }, ...dataset };
+  const { sponsor_interactions, brand_qualification, opportunity_history } = duplicatesRemoved;
+  const fixture: Fixture = {
+    meta: { duplicatesRemoved: { sponsor_interactions, brand_qualification, opportunity_history } },
+    ...dataset,
+  };
   writeFileSync(FIXTURE, JSON.stringify(fixture, null, 1) + "\n");
   console.log("Wrote data/seed-fixture.json. Duplicates removed:", duplicatesRemoved);
 

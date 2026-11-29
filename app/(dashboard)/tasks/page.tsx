@@ -2,7 +2,7 @@ import { addTaskAction, editTaskAction } from "@/app/actions";
 import { defaultDueDate, taskFormFields, taskValues } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/FormDialog";
 import { MoveButtons } from "@/components/forms/MoveButtons";
-import { Card, PageTitle, Tag } from "@/components/ui";
+import { Card, Empty, PageTitle, Tag } from "@/components/ui";
 import { shortDate } from "@/lib/format";
 import { taskBoard } from "@/lib/metrics";
 import { loadPage, type PageProps } from "@/lib/page";
@@ -22,6 +22,12 @@ export default async function Tasks(props: PageProps) {
         primary label="New task" title="New task" fields={taskFormFields(data)}
         initial={{ due_date: defaultDueDate(data) }} action={addTaskAction}
       />
+      {!tasks.length && (
+        <Empty>
+          No tasks yet for this view. Create one here, from a stale deal on the Pipeline page, or by confirming
+          a copilot draft.
+        </Empty>
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {TASK_STATUSES.map((status) => {
           const inColumn = tasks.filter((t) => t.status === status);

@@ -36,7 +36,10 @@ export function limit(args: Args, fallback = 15, max = 50) {
 /** Matches an ID or a name, ignoring case. */
 export function resolve(value: string, entries: [id: string, name: string][], label: string) {
   const wanted = value.toLowerCase();
-  const hit = entries.find(([id, name]) => id.toLowerCase() === wanted || name.toLowerCase() === wanted);
+  const exact = entries.find(([id, name]) => id.toLowerCase() === wanted || name.toLowerCase() === wanted);
+  // "Riya" or "linkedin" is enough when only one entry has that word.
+  const partial = entries.filter(([, name]) => name.toLowerCase().split(/\s+/).includes(wanted));
+  const hit = exact ?? (partial.length === 1 ? partial[0] : undefined);
   if (!hit) {
     throw new Error(`Unknown ${label} "${value}". Choose from: ${entries.map(([id, name]) =>
       (id === name ? id : `${id} (${name})`)).join(", ")}`);

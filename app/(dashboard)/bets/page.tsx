@@ -1,7 +1,7 @@
 import { overrideBetAction } from "@/app/actions";
 import type { Field } from "@/components/forms/ActionForm";
 import { FormDialog } from "@/components/forms/FormDialog";
-import { Card, Note, PageTitle, Table } from "@/components/ui";
+import { Card, Empty, Note, PageTitle, Table } from "@/components/ui";
 import { measureLabel, measureValue } from "@/lib/bet-labels";
 import { stageLabel } from "@/lib/format";
 import { betMetrics } from "@/lib/metrics";
@@ -35,6 +35,7 @@ export default async function Bets(props: PageProps) {
         When several rules match, stop wins over change, and change over scale. If none match, the bet holds.
         PSU visits ignore the filters.
       </p>
+      {!data.bets.length && <Empty>No bets are set up. Reset the demo data on the Settings page to restore them.</Empty>}
       {betMetrics(data, asOf, filters).map((bet) => (
         <Card key={bet.id} title={`${bet.rank}. ${bet.name}`} tag={bet.simulated ? "Uses simulated data" : undefined}>
           <div className="flex flex-wrap items-start justify-between gap-3">

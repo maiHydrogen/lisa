@@ -3,6 +3,69 @@ import * as XLSX from "xlsx";
 import { toIstTimestamp } from "./dates";
 import type { DuplicatesRemoved, SourceData } from "./types";
 
+/** The stable ID of each source table, used to drop repeated rows. */
+export const SOURCE_KEYS: Record<keyof SourceData, string> = {
+  event: "event_name",
+  targets: "effective_at",
+  brands: "brand_id",
+  sponsor_contacts: "contact_id",
+  sponsor_campaigns: "sponsor_campaign_id",
+  sponsor_interactions: "interaction_id",
+  brand_qualification: "history_id",
+  partner_opportunities: "opportunity_id",
+  opportunity_history: "history_id",
+  sponsor_activations: "activation_id",
+};
+
+const ALLOWED: Partial<Record<keyof SourceData, Record<string, readonly string[]>>> = {
+  brand_qualification: { qualification_status: ["unreviewed", "engaged", "qualified", "unqualified", "dormant"] },
+  partner_opportunities: { support_type: ["cash", "in_kind"] },
+  opportunity_history: {
+    stage: ["prospecting", "contacted", "proposal_sent", "negotiating", "partner_confirmed", "lost", "withdrawn"],
+  },
+};
+
+// Each [table, column, parent table] must point at a row that exists, or the database refuses it.
+const REFERENCES: [keyof SourceData, string, keyof SourceData][] = [
+  ["sponsor_contacts", "brand_id", "brands"],
+  ["sponsor_interactions", "brand_id", "brands"],
+  ["sponsor_interactions", "contact_id", "sponsor_contacts"],
+  ["sponsor_interactions", "sponsor_campaign_id", "sponsor_campaigns"],
+  ["brand_qualification", "brand_id", "brands"],
+  ["brand_qualification", "sponsor_campaign_id", "sponsor_campaigns"],
+  ["partner_opportunities", "brand_id", "brands"],
+  ["partner_opportunities", "primary_contact_id", "sponsor_contacts"],
+  ["partner_opportunities", "sponsor_campaign_id", "sponsor_campaigns"],
+  ["opportunity_history", "opportunity_id", "partner_opportunities"],
+  ["opportunity_history", "brand_id", "brands"],
+  ["sponsor_activations", "brand_id", "brands"],
+  ["sponsor_activations", "opportunity_id", "partner_opportunities"],
+];
+
+/** Checks what the database would reject, with messages a person can act on. */
+export function validateSource(data: SourceData) {
+  for (const table of ["event", "brands", "sponsor_campaigns"] as const) {
+    if (!data[table].length) throw new Error(`Sheet "${SHEETS[table].sheet}" has no rows`);
+  }
+  for (const [table, columns] of Object.entries(ALLOWED)) {
+    for (const [column, allowed] of Object.entries(columns)) {
+      const rows = data[table as keyof SourceData] as unknown as Record<string, unknown>[];
+      const bad = rows.find((row) => !allowed.includes(String(row[column])));
+      if (bad) {
+        throw new Error(`Sheet "${SHEETS[table as keyof SourceData].sheet}": ${column} "${bad[column]}" must be one of ${allowed.join(", ")}`);
+      }
+    }
+  }
+  for (const [table, column, parent] of REFERENCES) {
+    const ids = new Set((data[parent] as unknown as Record<string, unknown>[]).map((r) => r[SOURCE_KEYS[parent]]));
+    const rows = data[table] as unknown as Record<string, unknown>[];
+    const orphan = rows.find((row) => !ids.has(row[column]));
+    if (orphan) {
+      throw new Error(`Sheet "${SHEETS[table].sheet}": ${column} ${orphan[column]} is not in sheet "${SHEETS[parent].sheet}"`);
+    }
+  }
+}
+
 type Kind = "text" | "text?" | "int" | "int?" | "bool" | "date" | "time";
 type SheetSpec = { sheet: string; columns: Record<string, Kind> };
 
@@ -167,28 +230,23 @@ export function dedupeById<T extends object>(rows: T[], key: keyof T & string) {
 }
 
 export function parseWorkbook(file: ArrayBuffer | Uint8Array): {
-  data: SourceData; duplicatesRemoved: DuplicatesRemoved;
+  data: SourceData; duplicatesRemoved: DuplicatesRemoved & Record<keyof SourceData, number>;
 } {
   const book = XLSX.read(file, { type: "array" });
   const data = Object.fromEntries(
     Object.entries(SHEETS).map(([table, spec]) => [table, parseSheet(book, spec)]),
   ) as unknown as SourceData;
 
-  const interactions = dedupeById(data.sponsor_interactions, "interaction_id");
-  const qualification = dedupeById(data.brand_qualification, "history_id");
-  const history = dedupeById(data.opportunity_history, "history_id");
+  const removed: Record<string, number> = {};
+  for (const [table, key] of Object.entries(SOURCE_KEYS)) {
+    const result = dedupeById(data[table as keyof SourceData] as unknown as Record<string, unknown>[], key);
+    (data as unknown as Record<string, unknown>)[table] = result.rows;
+    removed[table] = result.removed;
+  }
+  validateSource(data);
 
   return {
-    data: {
-      ...data,
-      sponsor_interactions: interactions.rows,
-      brand_qualification: qualification.rows,
-      opportunity_history: history.rows,
-    },
-    duplicatesRemoved: {
-      sponsor_interactions: interactions.removed,
-      brand_qualification: qualification.removed,
-      opportunity_history: history.removed,
-    },
+    data,
+    duplicatesRemoved: removed as DuplicatesRemoved & Record<keyof SourceData, number>,
   };
 }

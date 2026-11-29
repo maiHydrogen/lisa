@@ -2,7 +2,7 @@ import { FunnelChart } from "@/components/charts/FunnelChart";
 import { PlanChart } from "@/components/charts/PlanChart";
 import { TimeChart } from "@/components/charts/TimeChart";
 import { PlanCard } from "@/components/PlanCard";
-import { Card, ChartData, Note, PageTitle, Stat } from "@/components/ui";
+import { Card, ChartData, Empty, Note, PageTitle, Stat } from "@/components/ui";
 import { money, percent, shortDate, times } from "@/lib/format";
 import {
   cashSummary, confirmedTimeline, funnel, getSetting, nextSeasonPlan, openPipeline,
@@ -72,7 +72,11 @@ export default async function Overview(props: PageProps) {
       )}
 
       <Card title="Funnel">
-        <FunnelChart stages={stages} />
+        {counts.reached === 0 && counts.opportunities === 0 ? (
+          <Empty>No outreach or deals by this date for these filters. Try a later date or clear the filters.</Empty>
+        ) : (
+          <FunnelChart stages={stages} />
+        )}
         <Note>
           Percentages are the ratio to the previous stage. Stages are separate populations, so this is not
           cohort conversion.
@@ -85,7 +89,9 @@ export default async function Overview(props: PageProps) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Confirmed value over time">
-          <TimeChart points={timeline} measure="confirmedValue" />
+          {timeline.some((p) => p.confirmed > 0)
+            ? <TimeChart points={timeline} measure="confirmedValue" />
+            : <Empty>No confirmed partnerships yet on this date.</Empty>}
           <Note>Reported value, not bank receipts. The Targets sheet has no rupee target.</Note>
           <ChartData
             head={["Date", "Confirmed value"]}

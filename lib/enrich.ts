@@ -1,12 +1,12 @@
 // Enrichment values. None of this is in the source data; everything here is simulated.
-import { latestTimestamp } from "../lib/clock";
-import { addDays, istDate, toIstTimestamp } from "../lib/dates";
-import { DEFAULT_BETS, DEFAULT_SETTINGS } from "../lib/defaults";
-import { fitScore } from "../lib/metrics";
+import { latestTimestamp } from "./clock";
+import { addDays, istDate, toIstTimestamp } from "./dates";
+import { DEFAULT_BETS, DEFAULT_SETTINGS } from "./defaults";
+import { fitScore } from "./metrics";
 import type {
   Dataset, Opportunity, OpportunityVersion, PackageTier, PsuVisit, SettingRow,
   SourceData, SourceOpportunity,
-} from "../lib/types";
+} from "./types";
 
 const SEED = 2025;
 const DAY_MS = 86_400_000;

@@ -26,7 +26,7 @@ function declare(
 
 export const functionDeclarations: FunctionDeclaration[] = [
   declare("get_funnel",
-    "Funnel counts from brands reached to partner confirmed, with the ratio to the previous stage and confirmed value.",
+    "Funnel counts from brands reached to partner confirmed, the ratio to the previous stage, and confirmed value split into cash and in-kind. Use as_of for a past date.",
     VIEW),
   declare("get_campaign_performance",
     "One row per campaign: brands, replies, qualified, opportunities, confirmed, value, rates, and simulated budget and cost.",
@@ -41,7 +41,7 @@ export const functionDeclarations: FunctionDeclaration[] = [
     },
     ["campaigns"]),
   declare("list_opportunities",
-    "Individual deals with stage, owner, values and days since update. Check total_matching: the list may be cut short.",
+    "Individual deals with stage, owner, values and days since update, plus totals over every matching deal. Use the totals rather than adding up rows: the list may be cut short.",
     {
       ...VIEW,
       stage: string("open means not confirmed, lost or withdrawn.", ["any", "open", ...STAGES]),
@@ -53,6 +53,9 @@ export const functionDeclarations: FunctionDeclaration[] = [
   declare("get_stale_deals",
     "Open deals with no recent update and whether each needs a task or should be closed or escalated. Largest first.",
     { ...VIEW, limit: LIMIT }),
+  declare("get_owner_load",
+    "Per team member: deals owned, open deals and their proposed value, confirmed deals, open and overdue tasks. Sorted by open value, largest first.",
+    VIEW),
   declare("get_targets_vs_actuals",
     "This season's count targets against actuals, next season's cash plan, current pace and fest dates.",
     VIEW),

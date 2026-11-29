@@ -1,7 +1,7 @@
 // Tools the copilot may call. All read-only: draft_task returns a draft and saves nothing.
 import {
   activations, betMetrics, campaignTable, cashSummary, dealRows, festContext, funnel, getSetting,
-  nextSeasonPlan, projection, stageConversion, staleDeals, taskBoard, targetsVsActuals,
+  nextSeasonPlan, ownerLoad, projection, stageConversion, staleDeals, taskBoard, targetsVsActuals,
   teamMembers, weightedPipeline, type Filters,
 } from "../metrics";
 import type { Dataset } from "../types";
@@ -45,6 +45,7 @@ const ATTRIBUTION_NOTE = "Attribution is observational. Brands can appear in sev
 function funnelTool(data: Dataset, args: Args) {
   const view = readView(data, args);
   const counts = funnel(data, view.asOf, view.filters);
+  const cash = cashSummary(data, view.asOf, view.filters);
   const stages = stageConversion(data, view.asOf, view.filters)
     .map((s) => ({ stage: s.stage, count: s.count, ratio_to_previous_stage: s.ratioToPrevious }));
   return {
@@ -54,6 +55,8 @@ function funnelTool(data: Dataset, args: Args) {
     brands_with_meeting: counts.meetings,
     confirmed_value_inr: counts.confirmedValue,
     average_confirmed_value_inr: counts.avgConfirmedValue,
+    confirmed_cash: { deals: cash.cashDeals, value_inr: cash.cash },
+    confirmed_in_kind: { deals: cash.inKindDeals, value_inr: cash.inKind },
     note: `${RATIO_NOTE} Confirmed value is reported, not bank receipts.`,
     basis: basis(view, stages.length),
   };
@@ -112,7 +115,14 @@ function listOpportunitiesTool(data: Dataset, args: Args) {
     .sort((a, b) => sign * (sortBy === "brand" ? a.brand.localeCompare(b.brand) : value(a) - value(b)) ||
       a.id.localeCompare(b.id));
   const rows = matching.slice(0, limit(args)).map(compactDeal);
-  return { opportunities: rows, total_matching: matching.length, basis: basis(view, rows.length) };
+  return {
+    opportunities: rows,
+    // Totals cover every matching deal, not only the rows listed.
+    total_matching: matching.length,
+    total_proposed_value_inr: matching.reduce((total, d) => total + d.proposed, 0),
+    total_confirmed_value_inr: matching.reduce((total, d) => total + d.confirmed, 0),
+    basis: basis(view, rows.length),
+  };
 }
 
 function staleDealsTool(data: Dataset, args: Args) {
@@ -130,6 +140,26 @@ function staleDealsTool(data: Dataset, args: Args) {
     close_or_escalate_count: stale.filter((d) => d.action === "close_or_escalate").length,
     rule: getSetting(data, "stale_rule"),
     basis: basis(view, rows.length),
+  };
+}
+
+function ownerLoadTool(data: Dataset, args: Args) {
+  const view = readView(data, args);
+  const owners = ownerLoad(data, view.asOf, view.filters)
+    .map((o) => ({
+      owner: o.owner,
+      opportunities: o.opportunities,
+      open_deals: o.open,
+      open_proposed_value_inr: o.openValue,
+      confirmed_deals: o.confirmed,
+      open_tasks: o.openTasks,
+      overdue_tasks: o.overdueTasks,
+    }))
+    .sort((a, b) => b.open_proposed_value_inr - a.open_proposed_value_inr);
+  return {
+    owners,
+    note: "Deals count under their latest owner. Task status is the current one.",
+    basis: basis(view, owners.length),
   };
 }
 
@@ -250,6 +280,7 @@ const TOOLS = {
   compare_campaigns: compareCampaignsTool,
   list_opportunities: listOpportunitiesTool,
   get_stale_deals: staleDealsTool,
+  get_owner_load: ownerLoadTool,
   get_targets_vs_actuals: targetsTool,
   get_pipeline_coverage: coverageTool,
   get_bets_status: betsTool,

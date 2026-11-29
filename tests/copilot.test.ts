@@ -16,6 +16,7 @@ describe("tools against known 2025 numbers", () => {
     expect(result).toMatchObject({
       brands_positive_reply: 74, brands_with_meeting: 60,
       confirmed_value_inr: 2_240_000, average_confirmed_value_inr: 93_333,
+      confirmed_cash: { deals: 20, value_inr: 2_000_000 }, confirmed_in_kind: { deals: 4, value_inr: 240_000 },
     });
     expect(result.basis).toEqual({
       as_of: END, filters: {}, row_count: 6, uses_enrichment: false, uses_simulated: false,
@@ -34,7 +35,7 @@ describe("tools against known 2025 numbers", () => {
 
   it("list_opportunities", async () => {
     const open = await tools.list_opportunities({ stage: "open" });
-    expect(open.total_matching).toBe(26);
+    expect(open).toMatchObject({ total_matching: 26, total_proposed_value_inr: 1_440_000 });
     expect(open.opportunities).toHaveLength(15);
     expect(Object.keys(open.opportunities[0])).toEqual([
       "id", "brand", "stage", "owner", "proposed_value_inr", "confirmed_value_inr", "days_since_update",
@@ -74,6 +75,13 @@ describe("other tools", () => {
       const result = await runTool(tools, name, args[name]);
       expect(result, name).toHaveProperty("output.basis.row_count");
     }
+  });
+
+  it("get_owner_load", async () => {
+    const result = await tools.get_owner_load();
+    expect(result.owners[0]).toMatchObject({ owner: "Riya Kapoor", open_deals: 10, open_proposed_value_inr: 600_000 });
+    expect(result.owners.reduce((total, o) => total + o.opportunities, 0)).toBe(58);
+    expect(result.basis.uses_simulated).toBe(false);
   });
 
   it("flags simulated data and lists the known gaps", async () => {

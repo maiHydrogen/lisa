@@ -4,7 +4,7 @@ import {
   activations, betMetrics, betStatus, cashSummary, funnel, openPipeline, ownerLoad,
   projection, stageConversion, staleDeals, weightedPipeline,
 } from "@/lib/metrics";
-import { enrich } from "@/scripts/enrich";
+import { enrich } from "@/lib/enrich";
 import { END, loadFixture } from "./fixture";
 
 const data = loadFixture();

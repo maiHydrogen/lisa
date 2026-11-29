@@ -1,5 +1,6 @@
 import { updateSettingsAction, updateThresholdsAction } from "@/app/actions";
 import { ActionForm, type Field } from "@/components/forms/ActionForm";
+import { DataTools } from "@/components/forms/DataTools";
 import { Card, Note, PageTitle } from "@/components/ui";
 import { measureLabel } from "@/lib/bet-labels";
 import { getDataset } from "@/lib/data";
@@ -70,6 +71,13 @@ export default async function SettingsPage() {
   return (
     <>
       <PageTitle title="Settings" subtitle="These apply to every snapshot date." />
+      <Card title="Data">
+        <DataTools />
+        <Note>
+          Importing replaces the ten source tables in one step: if anything is wrong, nothing changes. Tasks,
+          settings and bets are kept. Reset restores everything, tasks included, to the original demo data.
+        </Note>
+      </Card>
       <Card title="Strategy constants">
         <ActionForm {...strategy} action={updateSettingsAction} />
         <Note>
@@ -81,6 +89,7 @@ export default async function SettingsPage() {
         <p className="mb-3 text-sm text-muted">
           Rates are entered from 0 to 1. Update the description when you change a number, since both are shown.
         </p>
+        {!data.bets.length && <p className="text-sm text-muted">No bets. Reset the demo data to restore them.</p>}
         {[...data.bets].sort((a, b) => a.rank - b.rank).map((bet) => (
           <details key={bet.id} className="border-t border-line py-2">
             <summary className="cursor-pointer text-sm font-semibold">{bet.name}</summary>
