@@ -33,8 +33,8 @@ export type AgentResult = {
 };
 
 export const MAX_STEPS = 6;
-// The route is cut off at 60 seconds; leave room for loading data and replying.
-export const TURN_BUDGET_MS = 50_000;
+// The route is cut off at 120 seconds; leave room for loading data and replying.
+export const TURN_BUDGET_MS = 100_000;
 
 export class CopilotError extends Error {}
 
@@ -46,17 +46,32 @@ function geminiGenerate(): NonNullable<AgentContext["generate"]> {
   return (params) => withRetry(() => ai.models.generateContent({ ...params, model }));
 }
 
-const RETRY_DELAYS_MS = [1000, 3000];
+const RETRY_DELAYS_MS = [2000, 5000, 10_000];
+// A per-minute limit that clears this soon is worth waiting out; a daily one isn't.
+const MAX_RATE_WAIT_MS = 60_000;
 
-/** Retries Gemini's brief "high demand" errors. Rate limits are not retried: waiting is the fix. */
+/** The wait Gemini asks for in a 429 message ("retry in 23.4s"), if any. */
+export function retryAfterMs(error: ApiError) {
+  const seconds = error.message.match(/retry in ([\d.]+)s/i)?.[1] ?? error.message.match(/"retryDelay":\s*"(\d+)s"/)?.[1];
+  return seconds ? Math.ceil(Number(seconds) * 1000) : null;
+}
+
+/** Retries brief server errors, and one short per-minute rate limit. Aborted requests are out of time. */
 export async function withRetry<T>(request: () => Promise<T>, delays = RETRY_DELAYS_MS): Promise<T> {
+  let waitedForRate = false;
   for (let attempt = 0; ; attempt++) {
     try {
       return await request();
     } catch (error) {
-      // An aborted request means the turn is out of time, so it isn't retried.
-      const transient = error instanceof ApiError && error.status >= 500;
-      if (!transient || attempt >= delays.length) throw error;
+      if (!(error instanceof ApiError)) throw error;
+      if (error.status === 429) {
+        const wait = retryAfterMs(error);
+        if (waitedForRate || wait === null || wait > MAX_RATE_WAIT_MS) throw error;
+        waitedForRate = true;
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        continue;
+      }
+      if (error.status < 500 || attempt >= delays.length) throw error;
       await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
     }
   }

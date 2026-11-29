@@ -2,7 +2,7 @@ import { addTaskAction, editTaskAction } from "@/app/actions";
 import { defaultDueDate, taskFormFields, taskValues } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/FormDialog";
 import { MoveButtons } from "@/components/forms/MoveButtons";
-import { Card, Empty, PageTitle, Tag } from "@/components/ui";
+import { Card, Empty, PageTitle, Pill } from "@/components/ui";
 import { shortDate } from "@/lib/format";
 import { taskBoard } from "@/lib/metrics";
 import { loadPage, type PageProps } from "@/lib/page";
@@ -36,7 +36,7 @@ export default async function Tasks(props: PageProps) {
               {!inColumn.length && <p className="text-sm text-muted">No tasks.</p>}
               <ul className="space-y-3">
                 {inColumn.map((task) => (
-                  <li key={task.id} className="rounded border border-line p-3">
+                  <li key={task.id} className="rounded-xl border border-line bg-white p-4 shadow-sm">
                     <p className="text-sm font-semibold">{task.title}</p>
                     <p className="mt-1 text-xs text-muted">
                       {task.owner}, due {shortDate(task.due_date)}
@@ -44,9 +44,9 @@ export default async function Tasks(props: PageProps) {
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {task.overdue && (
-                        <span className="rounded bg-navy px-1.5 py-0.5 text-xs text-white">Overdue</span>
+                        <Pill tone="red">Overdue</Pill>
                       )}
-                      {task.source === "copilot" && <Tag>From copilot</Tag>}
+                      {task.source === "copilot" && <Pill tone="indigo">From copilot</Pill>}
                       <MoveButtons
                         id={task.id}
                         targets={TASK_STATUSES.filter((s) => s !== status)

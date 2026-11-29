@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { filterOptions } from "@/lib/view";
+import { Select } from "./Select";
 
 const SELECTS = [
   ["campaign", "Campaign", "All campaigns"],
@@ -9,11 +10,13 @@ const SELECTS = [
   ["industry", "Industry", "All industries"],
 ] as const;
 
-const FIELD = "rounded border border-line bg-white px-2 py-1.5 text-sm text-navy";
+const FIELD = "rounded-xl border border-line bg-white px-3 py-2 text-sm text-navy shadow-sm focus:border-accent focus:ring-2 focus:ring-indigo-100 focus:outline-none";
 
-type Props = { options: ReturnType<typeof filterOptions>; defaultAsOf: string; minDate: string };
+type Props = {
+  options: ReturnType<typeof filterOptions>; defaultAsOf: string; minDate: string; baseline: string;
+};
 
-export function FilterBar({ options, defaultAsOf, minDate }: Props) {
+export function FilterBar({ options, defaultAsOf, minDate, baseline }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -29,7 +32,7 @@ export function FilterBar({ options, defaultAsOf, minDate }: Props) {
   const asOf = params.get("asOf") ?? defaultAsOf;
 
   return (
-    <div className="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3 md:px-6">
+    <div className="flex flex-wrap items-end gap-3 px-4 py-4 md:px-8">
       <label className="flex flex-col gap-1 text-xs text-muted">
         Snapshot date
         <input
@@ -49,19 +52,22 @@ export function FilterBar({ options, defaultAsOf, minDate }: Props) {
       {SELECTS.map(([key, label, all]) => (
         <label key={key} className="flex flex-col gap-1 text-xs text-muted">
           {label}
-          <select className={FIELD} value={params.get(key) ?? ""} onChange={(e) => update(key, e.target.value)}>
+          <Select wrapperClass="min-w-44" value={params.get(key) ?? ""} onChange={(e) => update(key, e.target.value)}>
             <option value="">{all}</option>
             {options[key].map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
-          </select>
+          </Select>
         </label>
       ))}
       {params.size > 0 && (
-        <button onClick={() => router.push(pathname)} className="py-1.5 text-sm text-accent underline">
+        <button onClick={() => router.push(pathname)} className="py-2 text-sm font-bold text-accent">
           Reset
         </button>
       )}
+      <p className="ml-auto py-2 text-sm text-muted">
+        2025 baseline: <span className="font-bold text-navy">{baseline}</span>
+      </p>
     </div>
   );
 }

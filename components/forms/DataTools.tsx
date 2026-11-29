@@ -3,10 +3,10 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { importDatasetAction, resetDemoAction, type ImportResult } from "@/app/actions";
+import { DARK, OUTLINE } from "@/components/buttons";
 import { Table } from "@/components/ui";
 import { stageLabel } from "@/lib/format";
 
-const BUTTON = "rounded px-4 py-2 text-sm disabled:opacity-60";
 
 export function DataTools() {
   const router = useRouter();
@@ -47,12 +47,12 @@ export function DataTools() {
       <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-muted">
           Workbook with the same sheets and columns as Sponsor_Dataset.xlsx
-          <input name="file" type="file" accept=".xlsx" required className="text-sm text-navy" />
+          <input name="file" type="file" accept=".xlsx" required className="text-sm text-navy file:mr-3 file:rounded-lg file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-navy hover:file:bg-gray-50" />
         </label>
-        <button disabled={pending} className={`${BUTTON} bg-accent text-white`}>
+        <button disabled={pending} className={DARK}>
           {pending ? "Working" : "Import dataset"}
         </button>
-        <button type="button" onClick={reset} disabled={pending} className={`${BUTTON} border border-line`}>
+        <button type="button" onClick={reset} disabled={pending} className={OUTLINE}>
           Reset demo data
         </button>
       </form>

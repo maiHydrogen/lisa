@@ -199,7 +199,12 @@ function coverageTool(data: Dataset, args: Args) {
 
 function betsTool(data: Dataset, args: Args) {
   const view = readView(data, args);
-  const bets = betMetrics(data, view.asOf, view.filters);
+  // Rule texts carry the thresholds; the condition objects would only repeat them.
+  const bets = betMetrics(data, view.asOf, view.filters).map((b) => ({
+    id: b.id, name: b.name, kpi: b.kpi, value: b.value, measures: b.measures,
+    status: b.status, autoStatus: b.autoStatus, override: b.override, simulated: b.simulated,
+    rules: { scale: b.rules.scale.text, change: b.rules.change.text, stop: b.rules.stop.text },
+  }));
   return {
     bets,
     note: "status is the team's override if there is one, otherwise autoStatus. Bets marked simulated rest on simulated data.",

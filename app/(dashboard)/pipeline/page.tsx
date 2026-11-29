@@ -2,7 +2,8 @@ import { addTaskAction, createDealAction } from "@/app/actions";
 import { DealTable } from "@/components/DealTable";
 import { defaultDueDate, newDealFields, taskFormFields } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/FormDialog";
-import { Card, Note, PageTitle, Table } from "@/components/ui";
+import { StagePill } from "@/components/StagePill";
+import { Card, Note, PageTitle, Pill, Table } from "@/components/ui";
 import { money, shortDate, stageLabel } from "@/lib/format";
 import { cashSummary, dealsByStage, getSetting, staleDeals } from "@/lib/metrics";
 import { loadPage, type PageProps } from "@/lib/page";
@@ -36,10 +37,10 @@ export default async function Pipeline(props: PageProps) {
           head={["Brand", "Stage", "Owner", "Next step", "Proposed ₹", "Last update", "Days since", "Task"]}
           textColumns={[0, 1, 2, 3]}
           rows={stale.map((d) => [
-            d.brand, stageLabel(d.stage), d.owner,
+            d.brand, <StagePill key={`${d.id}-stage`} stage={d.stage} />, d.owner,
             d.action === "close_or_escalate"
-              ? <strong key={d.id}>Close or escalate</strong>
-              : "Needs a task",
+              ? <Pill key={d.id} tone="red">Close or escalate ({d.daysSinceUpdate}d)</Pill>
+              : <Pill key={d.id} tone="amber">Needs a task ({d.daysSinceUpdate}d)</Pill>,
             money(d.proposed), shortDate(d.lastUpdate), d.daysSinceUpdate,
             <FormDialog
               key={d.id} label="Create task" title={`Task for ${d.brand}`} fields={taskFormFields(data)}
@@ -59,13 +60,16 @@ export default async function Pipeline(props: PageProps) {
 
       <DealTable data={data} asOf={asOf} filters={filters} />
 
-      <Card title={`Unpaid confirmed deals (${cash.unpaid.length})`} tag="Simulated payments">
+      <Card title={`Unpaid confirmed deals (${cash.unpaid.length})`} tag="Simulated payments" tagTone="amber">
         <Table
           head={["Brand", "Owner", "Due date", "Confirmed ₹", "Received ₹", "Outstanding ₹", "Days overdue"]}
           textColumns={[0, 1, 2]}
           rows={cash.unpaid.map((d) => [
             d.brand, d.owner, d.dueDate ? shortDate(d.dueDate) : "n/a", money(d.confirmed),
-            money(d.received), money(d.outstanding), d.daysOverdue || "Not yet due",
+            money(d.received), money(d.outstanding),
+            d.daysOverdue
+              ? <Pill key={`${d.id}-due`} tone="red">Unpaid {d.daysOverdue}d</Pill>
+              : <Pill key={`${d.id}-due`}>Not yet due</Pill>,
           ])}
         />
         <Note>

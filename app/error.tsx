@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DARK, OUTLINE } from "@/components/buttons";
 import { resetDemoAction } from "./actions";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -15,7 +16,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   });
 
   return (
-    <main className="mx-auto max-w-xl space-y-3 p-8">
+    <main className="mx-auto mt-16 max-w-xl space-y-3 rounded-2xl border border-line bg-white p-8 shadow-sm">
       <h1 className="text-xl font-semibold">Couldn&apos;t load the data</h1>
       <p className="text-muted">
         Check the Supabase variables and that supabase/schema.sql has been run. If the database is empty,
@@ -29,8 +30,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <a href="/api/health" className="text-accent underline">Run the health check</a> to see which part is failing.
       </p>
       <div className="flex gap-3">
-        <button onClick={reset} className="rounded bg-accent px-4 py-2 text-sm text-white">Try again</button>
-        <button onClick={restore} disabled={pending} className="rounded border border-line px-4 py-2 text-sm disabled:opacity-60">
+        <button onClick={reset} className={DARK}>Try again</button>
+        <button onClick={restore} disabled={pending} className={OUTLINE}>
           {pending ? "Restoring" : "Restore demo data"}
         </button>
       </div>

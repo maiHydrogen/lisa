@@ -2,8 +2,11 @@
 
 import type { Content } from "@google/genai";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { DraftTask, ToolUse } from "@/lib/copilot/agent";
+import { DARK, FIELD, PRIMARY } from "../buttons";
+import { OPEN_COPILOT } from "../copilotEvents";
 import { useAfterWrite } from "../forms/useAfterWrite";
 import { DraftCard, useConfirm, type DraftState } from "./DraftCard";
 import { Reply } from "./Reply";
@@ -38,6 +41,24 @@ export function ChatPanel({ owners }: { owners: string[] }) {
   const params = useSearchParams();
   const afterWrite = useAfterWrite();
   const confirm = useConfirm(afterWrite);
+
+  // Opened by the sidebar and header buttons, or Ctrl/Cmd+K anywhere.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((current) => !current);
+      }
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener(OPEN_COPILOT, show);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener(OPEN_COPILOT, show);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   async function ask(text: string) {
     if (!text.trim() || busy) return;
@@ -77,23 +98,24 @@ export function ChatPanel({ owners }: { owners: string[] }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-40 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-white shadow-lg">
-        Ask the copilot
-      </button>
       {open && (
         <aside aria-label="Copilot"
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-white shadow-2xl">
-          <header className="flex items-center justify-between border-b border-line p-4">
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-canvas shadow-2xl">
+          <header className="flex items-center justify-between border-b border-line bg-white p-4">
             <div>
-              <h2 className="font-semibold">Copilot</h2>
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent2 text-white">
+                  <Sparkles size={14} aria-hidden />
+                </span>
+                Lisa Copilot
+              </h2>
               <p className="text-xs text-muted">Answers from live data. Tasks need your confirmation.</p>
             </div>
             <div className="flex gap-3 text-sm">
               {messages.length > 0 && (
                 <button onClick={() => { setHistory([]); setMessages([]); }} className="text-muted underline">New chat</button>
               )}
-              <button onClick={() => setOpen(false)} className="text-accent underline">Close</button>
+              <button onClick={() => setOpen(false)} className="font-bold text-accent">Close</button>
             </div>
           </header>
 
@@ -103,17 +125,17 @@ export function ChatPanel({ owners }: { owners: string[] }) {
                 <p className="text-muted">Try one of these:</p>
                 {SUGGESTIONS.map((s) => (
                   <button key={s} onClick={() => ask(s)}
-                    className="block w-full rounded border border-line px-3 py-2 text-left hover:bg-tint">{s}</button>
+                    className="block w-full rounded-xl border border-line bg-white px-3 py-2.5 text-left shadow-sm hover:border-indigo-200 hover:bg-tint">{s}</button>
                 ))}
               </div>
             )}
             {messages.map((m, i) => {
-              if (m.role === "user") return <p key={i} className="ml-8 rounded bg-tint p-3">{m.text}</p>;
-              if (m.role === "error") return <p key={i} role="alert" className="rounded border border-navy p-3">{m.text}</p>;
+              if (m.role === "user") return <p key={i} className="ml-8 rounded-2xl rounded-br-md bg-navy p-3 text-white">{m.text}</p>;
+              if (m.role === "error") return <p key={i} role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800">{m.text}</p>;
               const pending = m.drafts.filter((d) => d.status === "idle");
               return (
                 <div key={i} className="space-y-3">
-                  <Reply text={m.text} />
+                  <div className="rounded-2xl rounded-bl-md border border-line bg-white p-3 shadow-sm"><Reply text={m.text} /></div>
                   {m.toolsUsed.length > 0 && (
                     <details className="text-xs text-muted">
                       <summary className="cursor-pointer">Tools used ({m.toolsUsed.length})</summary>
@@ -131,20 +153,20 @@ export function ChatPanel({ owners }: { owners: string[] }) {
                       onClick={async () => {
                         for (const [j, d] of m.drafts.entries()) if (d.status === "idle") await confirmOne(i, j, d);
                       }}
-                      className="rounded bg-navy px-3 py-1.5 text-xs text-white disabled:opacity-50">
+                      className={`${PRIMARY} px-3 py-1.5 text-xs`}>
                       Confirm all
                     </button>
                   )}
                 </div>
               );
             })}
-            {busy && <p className="text-muted">Checking the data...</p>}
+            {busy && <p className="text-muted">Checking the data... On the free tier an answer can take up to a minute.</p>}
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="flex gap-2 border-t border-line p-3">
+          <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="flex gap-2 border-t border-line bg-white p-3">
             <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about sponsors, deals or bets"
-              aria-label="Message" className="flex-1 rounded border border-line px-3 py-2 text-sm" />
-            <button disabled={busy || !input.trim()} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-60">
+              aria-label="Message" className={`${FIELD} flex-1`} />
+            <button disabled={busy || !input.trim()} className={DARK}>
               Send
             </button>
           </form>

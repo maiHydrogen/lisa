@@ -14,7 +14,7 @@ export default async function Brands(props: PageProps) {
   return (
     <>
       <PageTitle title="Brands" subtitle={asOfLabel} />
-      <Card title={`Brands by fit score (${brands.length})`} tag="Enrichment">
+      <Card title={`Brands by fit score (${brands.length})`} tag="Enrichment" tagTone="indigo">
         <Table
           head={["Brand", "Industry", "Sector", "Past sponsor", "Launch in window", "Event fit", "Fit score", "Edit"]}
           textColumns={[0, 1, 2, 3, 4]}

@@ -5,8 +5,8 @@ import { createAdminClient } from "@/lib/supabase";
 import type { Dataset } from "@/lib/types";
 import { parseView } from "@/lib/view";
 
-// A multi-step tool loop can take a while; don't let Vercel cut it off.
-export const maxDuration = 60;
+// A multi-step tool loop on Gemma takes about 15 seconds a step; don't let Vercel cut it off.
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 const MAX_HISTORY = 200;

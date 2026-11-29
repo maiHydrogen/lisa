@@ -1,7 +1,7 @@
 import { ApiError, type Content, type GenerateContentParameters } from "@google/genai";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MAX_STEPS, friendlyError, runAgent, withRetry } from "@/lib/copilot/agent";
+import { MAX_STEPS, friendlyError, retryAfterMs, runAgent, withRetry } from "@/lib/copilot/agent";
 import { END, loadFixture } from "./fixture";
 
 const call = (name: string, args: Record<string, unknown>, id = name): Content => ({
@@ -115,10 +115,18 @@ describe("errors and boundaries", () => {
     };
     await expect(withRetry(limited, [0, 0])).rejects.toThrow();
     expect(calls).toBe(1);
+    calls = 0;
+    const shortLimit = async () => {
+      calls++;
+      if (calls === 1) throw new ApiError({ message: "Quota exceeded. Please retry in 0.01s.", status: 429 });
+      return "ok";
+    };
+    expect(await withRetry(shortLimit, [0, 0])).toBe("ok");
+    expect(retryAfterMs(new ApiError({ message: "retry in 45.2s", status: 429 }))).toBe(45_200);
   });
 
   it("keeps the agent free of framework imports", () => {
     expect(readFileSync("lib/copilot/agent.ts", "utf8")).not.toMatch(/from ["']next/);
-    expect(readFileSync("app/api/chat/route.ts", "utf8")).toContain("export const maxDuration = 60");
+    expect(readFileSync("app/api/chat/route.ts", "utf8")).toContain("export const maxDuration = 120");
   });
 });

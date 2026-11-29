@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { moveTaskAction } from "@/app/actions";
+import { OUTLINE } from "../buttons";
 import { useAfterWrite } from "./useAfterWrite";
 
 export function MoveButtons({ id, targets }: { id: string; targets: { status: string; label: string }[] }) {
@@ -20,7 +21,7 @@ export function MoveButtons({ id, targets }: { id: string; targets: { status: st
       {targets.map((t) => (
         <button
           key={t.status} disabled={pending} onClick={() => move(t.status)}
-          className="rounded border border-line px-2 py-1 text-xs hover:bg-tint disabled:opacity-60"
+          className={OUTLINE}
         >
           Move to {t.label}
         </button>

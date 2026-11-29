@@ -4,7 +4,7 @@ import type { nextSeasonPlan } from "@/lib/metrics";
 
 export function PlanCard({ plan }: { plan: ReturnType<typeof nextSeasonPlan> }) {
   return (
-    <Card title="2027 plan" tag="Next season">
+    <Card title="2027 plan" tag="Next season" tagTone="indigo">
       <p className="text-sm">
         Starting point: <strong>{money(plan.baseline)}</strong> of confirmed cash reported for 2025.
       </p>

@@ -52,6 +52,7 @@ export default async function Overview(props: PageProps) {
           value={money(cash.collected)}
           detail={`of ${money(cash.cash)} confirmed cash`}
           tag="Simulated"
+          tagTone="amber"
         />
         <Stat
           label="Weighted pipeline"
@@ -62,7 +63,7 @@ export default async function Overview(props: PageProps) {
           label="Coverage ratio"
           value={times(pipeline.coverage)}
           detail={`Weighted pipeline over ${money(pipeline.stillToCollect)} still to collect against the 2027 base of ${money(getSetting(data, "base_target_inr"))}`}
-          tag="Uses simulated cash"
+          tag="Simulated"
         />
       </div>
       {filtered && (

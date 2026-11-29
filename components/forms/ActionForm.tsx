@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/app/actions";
 import type { Input } from "@/lib/writes/input";
+import { DARK, FIELD } from "../buttons";
+import { Select } from "../Select";
 import { useAfterWrite } from "./useAfterWrite";
 
 export type Option = { value: string; label: string; group?: string };
@@ -27,7 +29,7 @@ export type FormProps = {
   note?: string;
 };
 
-const CONTROL = "w-full rounded border border-line bg-white px-2 py-1.5 text-sm text-navy";
+const CONTROL = FIELD;
 
 export function ActionForm({
   fields, initial = {}, action, submitLabel = "Save", note, onSaved,
@@ -71,10 +73,10 @@ export function ActionForm({
       const options = (field.options ?? []).filter(
         (o) => !field.filterBy || o.group === values[field.filterBy]);
       return (
-        <select {...common}>
+        <Select {...common} className="" wrapperClass="w-full">
           <option value="">{field.optional ? "None" : "Choose"}</option>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+        </Select>
       );
     }
     if (field.type === "textarea") return <textarea {...common} rows={3} />;
@@ -86,7 +88,7 @@ export function ActionForm({
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       {fields.map((field) => (
         <div key={field.name} className="contents">
-          {field.section && <h3 className="mt-2 font-semibold sm:col-span-2">{field.section}</h3>}
+          {field.section && <h3 className="mt-3 text-xs font-semibold sm:col-span-2">{field.section}</h3>}
           {field.type === "checkbox" ? (
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -106,7 +108,7 @@ export function ActionForm({
       ))}
       {note && <p className="text-xs text-muted sm:col-span-2">{note}</p>}
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button disabled={pending} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-60">
+        <button disabled={pending} className={DARK}>
           {pending ? "Saving" : submitLabel}
         </button>
         {message && (

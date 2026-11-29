@@ -3,10 +3,13 @@
 import { useRef, useState } from "react";
 import { confirmDraftAction } from "@/app/actions";
 import type { DraftTask } from "@/lib/copilot/agent";
+import { DARK, FIELD, OUTLINE } from "../buttons";
+import { Select } from "../Select";
+import { Pill } from "../ui";
 
 export type DraftState = { draft: DraftTask; status: "idle" | "saving" | "saved" | "discarded"; error?: string };
 
-const INPUT = "w-full rounded border border-line px-2 py-1 text-sm";
+const INPUT = FIELD;
 
 /** Saves a draft once. The ref blocks a second click before React re-renders. */
 export function useConfirm(onSaved: (stamp: string) => void) {
@@ -41,7 +44,7 @@ export function DraftCard({ state, owners, onConfirm, onChange }: Props) {
   const set = (key: keyof DraftTask, value: string) => onChange({ draft: { ...draft, [key]: value } });
 
   return (
-    <div className="rounded border border-line border-t-2 border-t-accent bg-white p-3 text-sm">
+    <div className="rounded-xl border border-line bg-white p-4 text-sm shadow-sm">
       <p className="mb-2 text-xs text-muted">{status === "saved" ? "Task saved to the board" : "Draft task, not saved yet"}</p>
       {editing && !locked ? (
         <div className="space-y-2">
@@ -49,9 +52,9 @@ export function DraftCard({ state, owners, onConfirm, onChange }: Props) {
             <input className={INPUT} value={draft.title} onChange={(e) => set("title", e.target.value)} />
           </label>
           <label className="block text-xs text-muted">Owner
-            <select className={INPUT} value={draft.owner} onChange={(e) => set("owner", e.target.value)}>
+            <Select wrapperClass="w-full" value={draft.owner} onChange={(e) => set("owner", e.target.value)}>
               {owners.map((o) => <option key={o}>{o}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="block text-xs text-muted">Due date
             <input type="date" className={INPUT} value={draft.due_date} onChange={(e) => set("due_date", e.target.value)} />
@@ -67,15 +70,15 @@ export function DraftCard({ state, owners, onConfirm, onChange }: Props) {
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {status === "saved" ? (
-          <span className="rounded bg-accent px-2 py-0.5 text-xs text-white">Saved</span>
+          <Pill tone="green">Saved</Pill>
         ) : (
           <>
             <button onClick={onConfirm} disabled={locked}
-              className="rounded bg-accent px-2 py-1 text-xs text-white disabled:opacity-60">
+              className={`${DARK} px-3 py-1.5 text-xs`}>
               {status === "saving" ? "Saving" : "Confirm"}
             </button>
             <button onClick={() => setEditing(!editing)} disabled={locked}
-              className="rounded border border-line px-2 py-1 text-xs disabled:opacity-60">
+              className={OUTLINE}>
               {editing ? "Done editing" : "Edit"}
             </button>
             <button onClick={() => onChange({ status: "discarded" })} disabled={locked}

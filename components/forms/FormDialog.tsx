@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
+import { DARK, OUTLINE } from "../buttons";
 import { ActionForm, type FormProps } from "./ActionForm";
 
 type Props = FormProps & { label: string; title: string; primary?: boolean };
@@ -11,10 +13,9 @@ export function FormDialog({ label, title, primary, ...form }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className={primary
-          ? "rounded bg-accent px-3 py-2 text-sm text-white"
-          : "whitespace-nowrap rounded border border-line px-2 py-1 text-xs text-accent hover:bg-tint"}
+        className={primary ? DARK : OUTLINE}
       >
+        {primary && <Plus size={16} aria-hidden />}
         {label}
       </button>
       {/* Mounted only while open, so each opening starts from the saved values. */}
@@ -23,10 +24,10 @@ export function FormDialog({ label, title, primary, ...form }: Props) {
           ref={(node) => { if (node && !node.open) node.showModal(); }}
           onClose={() => setOpen(false)}
           aria-label={title}
-          className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-md border border-line border-t-2 border-t-accent p-4 text-left font-normal text-navy backdrop:bg-navy/40"
+          className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-2xl border border-line p-6 text-left shadow-xl font-normal text-navy backdrop:bg-navy/40"
         >
           <div className="mb-3 flex items-start justify-between gap-4">
-            <h2 className="font-semibold">{title}</h2>
+            <h2 className="text-sm font-semibold">{title}</h2>
             <button type="button" onClick={() => setOpen(false)} className="text-sm text-muted underline">
               Close
             </button>

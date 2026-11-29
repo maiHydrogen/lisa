@@ -1,8 +1,9 @@
 import { updateDealAction, updatePaymentAction } from "@/app/actions";
 import { paymentFields, paymentValues, versionFields, versionValues } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/FormDialog";
+import { StagePill } from "@/components/StagePill";
 import { Card, Note, Table } from "@/components/ui";
-import { money, stageLabel } from "@/lib/format";
+import { money } from "@/lib/format";
 import { snapshot, type Filters } from "@/lib/metrics";
 import { currentDeal } from "@/lib/writes/deals";
 import type { Dataset } from "@/lib/types";
@@ -22,7 +23,7 @@ export function DealTable({ data, asOf, filters }: { data: Dataset; asOf: string
             // Forms start from today's values, even when the table shows an earlier date.
             const now = currentDeal(data, deal.opportunity_id);
             return [
-              deal.brand_name, stageLabel(deal.stage), deal.latest.owner_name,
+              deal.brand_name, <StagePill key={`${deal.opportunity_id}-stage`} stage={deal.stage} />, deal.latest.owner_name,
               money(deal.proposed), money(deal.confirmed),
               <span key={deal.opportunity_id} className="flex justify-end gap-2">
                 <FormDialog

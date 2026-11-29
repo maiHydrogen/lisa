@@ -1,7 +1,7 @@
 import { saveCampaignAction } from "@/app/actions";
 import { campaignFields, campaignValues } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/FormDialog";
-import { Card, Note, PageTitle, Table, Tag } from "@/components/ui";
+import { Card, Note, PageTitle, Pill, Table, Tag } from "@/components/ui";
 import { money, percent, stageLabel } from "@/lib/format";
 import { campaignHighlights, campaignTable } from "@/lib/metrics";
 import { loadPage, type PageProps } from "@/lib/page";
@@ -13,8 +13,8 @@ export default async function Campaigns(props: PageProps) {
   const name = (id: string, label: string) => (
     <span className="flex items-center gap-2 whitespace-nowrap">
       {label}
-      {id === best && <span className="rounded bg-accent px-1.5 py-0.5 text-xs text-white">Best</span>}
-      {id === worst && <span className="rounded bg-navy px-1.5 py-0.5 text-xs text-white">Weakest</span>}
+      {id === best && <Pill tone="green">Best</Pill>}
+      {id === worst && <Pill tone="red">Weakest</Pill>}
     </span>
   );
 
@@ -38,7 +38,7 @@ export default async function Campaigns(props: PageProps) {
             r.confirmed, money(r.confirmedValue), percent(r.closeRate), money(r.budget), money(r.spent),
             money(r.costPerQualified === null ? null : Math.round(r.costPerQualified)),
             money(r.costPerConfirmed === null ? null : Math.round(r.costPerConfirmed)),
-            stageLabel(r.status),
+            <Pill key={`${r.id}-status`} tone={r.status === "active" ? "green" : r.status === "paused" ? "amber" : "red"}>{stageLabel(r.status)}</Pill>,
             <FormDialog
               key={r.id} label="Edit" title={`Edit ${r.name}`} fields={campaignFields(data)}
               initial={campaignValues(data.sponsor_campaigns.find((x) => x.sponsor_campaign_id === r.id)!)}
@@ -46,7 +46,7 @@ export default async function Campaigns(props: PageProps) {
               note="Edits change the campaign as it is now. Changing the channel also changes whether its past activity counts as warm or cold."
             />,
           ])}
-          rowClass={(i) => (rows[i].id === best ? "bg-tint" : rows[i].id === worst ? "bg-line/50" : "")}
+          rowClass={(i) => (rows[i].id === best ? "bg-emerald-50/40" : rows[i].id === worst ? "bg-rose-50/40" : "")}
         />
         <Note>
           <Tag>Simulated enrichment</Tag> *Budget, spend, both costs and status. The source has no spend data. Spend
