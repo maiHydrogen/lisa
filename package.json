@@ -11,7 +11,8 @@
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "db:reset": "tsx --env-file=.env.local scripts/reset.ts",
     "fixture": "tsx scripts/seed.ts --fixture-only",
-    "eval": "tsx --env-file=.env.local scripts/eval-copilot.ts"
+    "eval": "tsx --env-file=.env.local scripts/eval-copilot.ts",
+    "benchmark": "tsx --env-file=.env.local scripts/benchmark-models.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
