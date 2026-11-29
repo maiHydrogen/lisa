@@ -285,6 +285,13 @@ function describeDeal(deal: Deal, asOf: string) {
   };
 }
 
+/** Every deal on `asOf`, in any stage. */
+export function dealRows(data: Dataset, asOf: string, filters: Filters = {}) {
+  return snapshot(data, asOf, filters).deals.map((d) => ({
+    ...describeDeal(d, asOf), confirmed: d.confirmed, open: isOpen(d),
+  }));
+}
+
 export function openPipeline(data: Dataset, asOf: string, filters: Filters = {}) {
   const deals = snapshot(data, asOf, filters).deals.filter(isOpen).map((d) => describeDeal(d, asOf));
   return { count: deals.length, value: sum(deals, (d) => d.proposed), deals };
@@ -489,6 +496,21 @@ export function activations(data: Dataset, asOf: string, filters: Filters = {}) 
   return data.sponsor_activations
     .filter((a) => isOnOrBefore(a.linked_at, asOf) && deals.has(a.opportunity_id))
     .map((a) => ({ ...a, stage: deals.get(a.opportunity_id)!.stage }));
+}
+
+/** Where `asOf` sits relative to the fest. */
+export function festContext(data: Dataset, asOf: string) {
+  const event = data.event[0];
+  const starts = festDate(data);
+  const ends = istDate(event.event_ends_at);
+  return {
+    festName: event.event_name,
+    festStarts: starts,
+    festEnds: ends,
+    daysToFest: Math.max(0, daysBetween(asOf, starts)),
+    daysAfterFest: Math.max(0, daysBetween(ends, asOf)),
+    recordsEnd: defaultAsOf(data),
+  };
 }
 
 // ---- bets ----
