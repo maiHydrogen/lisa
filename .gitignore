@@ -1,0 +1,12 @@
+/node_modules
+/.next/
+/out/
+/coverage
+.DS_Store
+*:Zone.Identifier
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
